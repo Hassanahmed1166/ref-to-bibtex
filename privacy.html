@@ -62,7 +62,7 @@
 <main class="privacy">
 
   <div class="promise">
-    <div><strong><span class="ok">✓</span>We do not store your references</strong><span>Pasted text and extracted references are processed in your browser tab and are gone when you close it.</span></div>
+    <div><strong><span class="ok">✓</span>We do not store your references</strong><span>Your text and results stay in your own browser, so a refresh doesn't lose them. Press Clear on the converter, or the button below, to erase them.</span></div>
     <div><strong><span class="ok">✓</span>We do not store your documents</strong><span>PDF and Word files are read locally on your device. They are never uploaded to us or anyone else.</span></div>
     <div><strong><span class="ok">✓</span>We do not collect your email or identity</strong><span>No sign-up, no login. The email field in Options is optional and never reaches us.</span></div>
     <div><strong><span class="ok">✓</span>No tracking</strong><span>No analytics, advertising scripts or tracking cookies.</span></div>
@@ -70,20 +70,23 @@
 
   <div class="card" style="margin-bottom:20px">
     <h2>What happens when you convert &amp; verify</h2>
-    <p>To check that a reference exists, your browser sends <strong>small pieces of that reference</strong> — typically the title, first author, year, and a DOI, arXiv id or ISBN if present — <strong>directly from your device</strong> to public scholarly databases. The request does not pass through any AuthentiCite server.</p>
+    <p>To check that a reference exists, your browser sends <strong>small pieces of that reference</strong> — typically the title, first author, year, and a DOI, arXiv, SSRN or PubMed id or ISBN if present; sometimes the full text of that one reference — <strong>directly from your device</strong> to public scholarly databases. The request does not pass through any AuthentiCite server.</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Service</th><th>Used for</th><th>What it receives</th></tr></thead>
         <tbody>
           <tr><td>Crossref</td><td>DOI and article lookup</td><td>Reference text / title / DOI</td></tr>
-          <tr><td>OpenAlex</td><td>Article lookup, retraction status</td><td>Title / DOI</td></tr>
-          <tr><td>Semantic Scholar</td><td>Article and arXiv lookup</td><td>Title / DOI / arXiv id</td></tr>
+          <tr><td>OpenAlex</td><td>Article lookup, retraction status, abstracts, free full-text links</td><td>Reference text / title / DOI</td></tr>
+          <tr><td>DataCite</td><td>arXiv and repository lookup</td><td>Title, first author / DOI</td></tr>
+          <tr><td>Europe PMC</td><td>PubMed lookup, abstracts</td><td>Title, first author / DOI / PubMed id</td></tr>
+          <tr><td>Semantic Scholar</td><td>Article and arXiv lookup</td><td>Reference text / title</td></tr>
           <tr><td>Open Library, Google Books</td><td>Book lookup</td><td>Title, author, ISBN</td></tr>
           <tr><td>doi.org</td><td>Checking that a DOI exists</td><td>The DOI</td></tr>
         </tbody>
       </table>
     </div>
     <p>These services see your IP address like any website does and have their own privacy policies. You can switch any of them off in <em>Options</em> on the Converter page. <strong>Nothing is sent to a large language model or any AI service.</strong></p>
+    <p>If you give the tool a whole paper, the body text is used only on your device, to match citations with the reference list. <strong>It is never sent anywhere.</strong></p>
   </div>
 
   <div class="card" style="margin-bottom:20px">
@@ -92,8 +95,8 @@
   </div>
 
   <div class="card" style="margin-bottom:20px">
-    <h2>Email address (optional)</h2>
-    <p>The <em>Your email</em> box in Options is optional. If you fill it in, it is stored only in your own browser and is added to Crossref and OpenAlex requests as a courtesy <code>mailto</code> parameter, which those services use to contact heavy users and give them more reliable access. AuthentiCite does not receive or keep it. Leave it empty if you prefer.</p>
+    <h2>Email address and API key (optional)</h2>
+    <p>The <em>Your email</em> box in Options is optional. If you fill it in, it is stored only in your own browser and is added to Crossref and OpenAlex requests as a courtesy <code>mailto</code> parameter, which those services use to contact heavy users and give them more reliable access. AuthentiCite does not receive or keep it. The optional OpenAlex key works the same way: stored in your browser, sent only to OpenAlex. Leave both empty if you prefer.</p>
   </div>
 
   <div class="card" style="margin-bottom:20px">
@@ -101,8 +104,9 @@
     <p>A few small items are kept in your browser's local storage <strong>on your device only</strong>, to make the tool convenient:</p>
     <ul>
       <li><strong>Theme</strong> — light or dark.</li>
-      <li><strong>Settings</strong> — your Options choices (and the optional email, if you typed one).</li>
+      <li><strong>Settings</strong> — your Options choices (and the optional email and OpenAlex key, if you typed them).</li>
       <li><strong>Draft</strong> — the text in the input box, so a refresh doesn't lose it.</li>
+      <li><strong>Your last check</strong> — the references, results and choices, and the text they came from, so you can continue later. On a shared computer, clear this when you finish.</li>
       <li><strong>Usage counters</strong> — how many references you have checked, shown on the About page.</li>
     </ul>
     <p>No cookies are set. You can erase all of this at any time:</p>
@@ -119,19 +123,19 @@
       <li><strong>Fonts.</strong> The pages load fonts from Google Fonts, which means your browser contacts Google to fetch them.</li>
       <li><strong>About page.</strong> It asks GitHub's public API for the repository's star and fork counts. No personal data is sent.</li>
       <li><strong>Suggestions page.</strong> It does not send anything by itself. When you press the button it opens a pre-filled GitHub issue in a new tab; nothing is posted until <em>you</em> submit it there, and GitHub issues are public — don't include private details.</li>
-      <li><strong>Exports.</strong> The <code>.bib</code> and <code>.csv</code> files are created on your device and saved by your browser. We never see them.</li>
+      <li><strong>Exports.</strong> Downloads and the printed report are created on your device and saved by your browser. We never see them.</li>
     </ul>
   </div>
 
   <div class="card" style="margin-bottom:20px">
     <h2>Questions or concerns</h2>
     <p>The whole site is open source — you can read exactly what the code does at <a href="https://github.com/Hassanahmed1166/ref-to-bibtex" target="_blank" rel="noopener">github.com/Hassanahmed1166/ref-to-bibtex</a>. If something here is unclear or you spot a privacy problem, please <a href="suggestions.html">tell us</a>.</p>
-    <p class="updated">Last updated: October 2026</p>
+    <p class="updated">Last updated: December 2026</p>
   </div>
 </main>
 
 <footer class="site-footer">
-  <div class="footer-brand"><strong>AuthentiCite</strong> — Verify, Authenticate, Convert</div>
+  <div class="footer-brand"><strong>AuthentiCite</strong> — Verify, Authenticate, Convert <a class="footer-version" data-version href="https://github.com/Hassanahmed1166/ref-to-bibtex/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="What changed in this version"></a></div>
   <div class="footer-links">
     <a href="index.html">Converter</a>
     <a href="suggestions.html">Suggestions</a>
@@ -142,9 +146,9 @@
 
 <script>
 document.getElementById('clearBtn').addEventListener('click', function () {
-  var keys = ['ac-settings', 'ac-draft', 'ac-stats'], n = 0;
+  var keys = ['ac-settings', 'ac-draft', 'ac-stats', 'ac-session'], n = 0;
   try { keys.forEach(function (k) { if (localStorage.getItem(k) !== null) { localStorage.removeItem(k); n++; } }); } catch (_) {}
-  document.getElementById('clearMsg').textContent = n ? 'Done — your saved settings, draft and counters were erased (theme kept).' : 'Nothing was saved in this browser.';
+  document.getElementById('clearMsg').textContent = n ? 'Done — your saved settings, draft, last check and counters were erased (theme kept).' : 'Nothing was saved in this browser.';
 });
 </script>
 </body>

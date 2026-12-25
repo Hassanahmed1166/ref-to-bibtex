@@ -28,13 +28,15 @@
   function extractDOI(str) {
     const m = String(str).match(/\b(10\.\d{4,9}\/[^\s"<>]+)/i);
     if (!m) return null;
-    return m[1].replace(/[.,;:)\]}>'"]+$/, '').toLowerCase();
+    let d = m[1].replace(/[.,;:\]}>'"]+$/, '');
+    while (/\)$/.test(d) && (d.match(/\)/g) || []).length > (d.match(/\(/g) || []).length) d = d.slice(0, -1).replace(/[.,;:]+$/, '');   // keep balanced ")" as in 10.1016/S0140-6736(97)11096-0
+    return AC.preprint.cleanDoi(d);
   }
   function extractArXiv(str) {
-    const m = String(str).match(/arxiv[:\s\/.]*(?:abs\/)?(\d{4}\.\d{4,5})(?:v\d+)?/i)
-           || String(str).match(/arxiv\.org\/(?:abs|pdf)\/(\d{4}\.\d{4,5})/i);
-    return m ? m[1] : null;
+    const p = AC.preprint.identify(str);
+    return p && p.server === 'arxiv' ? p.id : null;
   }
+  const extractPMID = str => (String(str).match(/\bPMID\s*:?\s*(\d{4,9})\b/i) || String(str).match(/pubmed(?:\.ncbi\.nlm\.nih\.gov)?\/(\d{4,9})/i) || [])[1] || '';
 
   // ── Splitting a pasted block into references ──────────────────────────────
   const REF_HEADING = /^\s*(?:(?:\d{1,2}|[IVXL]+)[.)]\s*)?(?:references and bibliography|literature cited|references?|bibliography|works cited)\s*:?\s*$/i;
@@ -47,7 +49,7 @@
     if (idx < 0 || lines.slice(0, idx).filter(l => l.trim()).length < 3) return { text, found: false };   // heading must follow some body text (a bare list may start with "References")
     let end = lines.length;
     for (let i = idx + 3; i < lines.length; i++) if (NEXT_SECTION.test(lines[i])) { end = i; break; }
-    return { text: lines.slice(idx + 1, end).join('\n'), found: true };
+    return { text: lines.slice(idx + 1, end).join('\n'), found: true, body: lines.slice(0, idx).concat('', lines.slice(end)).join('\n') };
   }
 
   /** Drop page numbers / running headers, rejoin hyphenated words and DOIs split across lines. */
@@ -72,7 +74,7 @@
 
   const prepareInput = text => {
     const ex = extractReferenceSection(normalizeInput(text));
-    return { text: cleanLayoutArtifacts(ex.text), foundSection: ex.found };
+    return { text: cleanLayoutArtifacts(ex.text), foundSection: ex.found, body: ex.found ? cleanLayoutArtifacts(ex.body) : '' };
   };
 
   function splitReferences(rawInput) {
@@ -263,7 +265,7 @@
 
   // ── The parser ────────────────────────────────────────────────────────────
   function emptyEntry(raw) {
-    return { type: 'misc', authors: [], title: '', journal: '', booktitle: '', publisher: '', year: '', volume: '', number: '', pages: '', address: '', editor: '', note: '', doi: '', arxiv: '', isbn: '', url: '', raw, kind: 'unknown', titleCandidates: [] };
+    return { type: 'misc', authors: [], title: '', journal: '', booktitle: '', publisher: '', year: '', volume: '', number: '', pages: '', address: '', editor: '', note: '', doi: '', arxiv: '', isbn: '', pmid: '', preprint: null, url: '', raw, kind: 'unknown', titleCandidates: [] };
   }
   const PROTECT = s => s.replace(/\b(\p{Lu})\./gu, '$1\u0001').replace(/\bet al\./gi, m => m.replace('.', '\u0001'))
                         .replace(/\b(vol|no|pp|p|ed|eds|ca|vs|fig|dept|univ|proc|trans|int|j|conf|comput|syst|netw|commun|lett|rev|sci|technol|eng|mag|natl|acad)\./gi, m => m.replace('.', '\u0001'));
@@ -272,12 +274,14 @@
   function parseReference(refStr, overrideFormat) {
     const raw = stripMarker(refStr);
     const r = emptyEntry(raw);
-    r.doi = extractDOI(raw) || '';
-    r.arxiv = extractArXiv(raw) || '';
+    r.preprint = AC.preprint.identify(raw);
+    r.doi = extractDOI(raw) || (r.preprint ? r.preprint.doi : '');        // an SSRN / arXiv / bioRxiv link is as good as its DOI
+    r.arxiv = r.preprint && r.preprint.server === 'arxiv' ? r.preprint.id : '';
+    r.pmid = extractPMID(raw);
     r.isbn = extractISBN(raw);
     const urlM = raw.match(/https?:\/\/(?!doi\.org)\S+/i);
     if (urlM) r.url = urlM[0].replace(/[.,;)]+$/, '');
-    const body = raw.replace(/https?:\/\/\S+|\bdoi:\s*10\.\S+|\b10\.\d{4,9}\/\S+/gi, ' ').replace(/\barxiv:?\s*\d{4}\.\d{4,5}(v\d+)?/gi, ' ')
+    const body = raw.replace(/https?:\/\/\S+|\bdoi:\s*10\.\S+|\b10\.\d{4,9}\/\S+/gi, ' ').replace(/\barxiv:?\s*(?:\d{4}\.\d{4,5}|[a-z-]+(?:\.[a-z]{2})?\/\d{7})(v\d+)?/gi, ' ').replace(/\bPM(?:ID|CID)\s*:?\s*(?:PMC)?\d+/gi, ' ')
                     .replace(/\s+/g, ' ').replace(/[,;\s]+$/, '').trim();
     const fmt = overrideFormat && overrideFormat !== 'auto' ? overrideFormat : detectFormat(refStr);
     r.format = fmt;
@@ -336,7 +340,7 @@
   function RESTORE_ALL(arr) { return arr.map(RESTORE); }
 
   Object.assign(AC, {
-    normalizeInput, stripDiacritics, normWord, extractDOI, extractArXiv,
+    normalizeInput, stripDiacritics, normWord, extractDOI, extractArXiv, extractPMID,
     splitReferences, prepareInput, extractReferenceSection, cleanLayoutArtifacts, extractISBN, stripMarker, detectFormat, parseAuthors, personToBib, familyName, parseReference, emptyEntry
   });
   if (typeof module !== 'undefined' && module.exports) module.exports = AC;
