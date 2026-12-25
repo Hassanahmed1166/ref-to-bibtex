@@ -1,75 +1,87 @@
 # AuthentiCite — References → verified BibTeX
 
 Paste references in any common style, get BibTeX, and **check every entry side by side** against the text you pasted.
-Runs entirely in the browser (static files, no backend). The only network traffic is lookups to the public
-[Crossref](https://www.crossref.org/), [OpenAlex](https://openalex.org/) and [Semantic Scholar](https://www.semanticscholar.org/) APIs.
+Runs entirely in the browser (static files, no backend). The only network traffic is lookups to public
+scholarly databases (listed below).
 
 **Live demo:** https://hassanahmed1166.github.io/ref-to-bibtex/
 
-## How it works
+## What it does
 
-1. **Split & parse** – the pasted block is split into references (numbered `[1]`/`1.`, blank-line separated, or one per line)
-   and each is parsed locally (IEEE, APA, Harvard, MLA, Chicago, Vancouver, bare DOI / arXiv id).
-2. **Resolve** – DOI / arXiv ids are looked up directly; otherwise Crossref and OpenAlex are searched (raw text, then
-   title + author, then a year-filtered search), with Semantic Scholar as the last resort. Requests are rate-limited,
-   retried with back-off, cached, and a host that keeps failing is skipped for a minute.
-3. **Score** – every candidate is scored on title, authors **and** year (0–100 %). The title is also compared with the raw text,
-   so a mis-parsed title does not sink a correct match; short generic titles are discounted.
-4. **Review** – each reference is shown next to its BibTeX. Words that appear in both are highlighted green; words that are in the
-   BibTeX but not in your text are amber. You can accept/reject a row, pick one of the other candidate matches, fix the text and
-   re-check it, or edit the BibTeX by hand.
-5. **Export** – copy or download a `.bib` of everything except rejected rows (or verified/accepted only). Unverified entries are
-   preceded by a `% NOT VERIFIED` comment.
+**Give it** pasted references in any style, a whole paper (PDF, DOCX or text), a `.bib` library, or bare DOIs and arXiv / SSRN / bioRxiv links.
+
+**For each reference**
+- finds the matching database record and scores it on title, authors and year
+- lists what differs ("your text says 2014, the record says 2015") with a one-click choice between the record's value and yours
+- flags retractions (Crossref / Retraction Watch and OpenAlex), DOIs that do not exist, and DOIs that belong to another paper
+- recognises preprints from a DOI, link or id (arXiv old and new ids, SSRN, bioRxiv/medRxiv, Research Square, Preprints.org, ChemRxiv, TechRxiv, OSF, Authorea) and looks for the version published since, with one click to cite that instead
+- shows the abstract next to the sentences where your paper cites it, plus a free full-text link when there is one
+
+**For the whole paper**
+- references never cited, citations with no reference, years that disagree, gaps and repeats in the numbering
+- duplicates, including a preprint and its published version
+- share with a DOI, age, free to read, preprints, self-citations
+
+**Get back** BibTeX, RIS, CSL-JSON, APA 7 / IEEE / Vancouver lists, an audit table (`.csv`), a printable report, or a session file to continue on another computer. The last check is also restored after a refresh.
+
+### `.bib` libraries
+Citation keys never change. Fields that are not corrected are written back exactly as they were, including macros, comments and unknown fields. An uncertain match leaves the entry untouched until you accept it, and entries that cannot be read are copied through.
 
 ### Statuses
 
 | Status | Meaning |
 |---|---|
 | **Verified** | A record matched on title, authors and year |
-| **Check this** | A plausible record was found but something differs (year, authors, loose title…) — look at the pair |
-| **Not found** | No record matched. It may be a book, report, web page or unindexed source — or may not exist |
-| **Lookup failed** | The databases could not be reached |
+| **Check this** | A plausible record was found but something important differs, or it was retracted |
+| **Not found** | No record matched. It may be a book, report, web page or unindexed source, or may not exist |
+| **Lookup failed** | The main databases did not answer, so nothing can be concluded. Retry |
 
-Flags such as "DOI resolves to a different paper" or "predatory-journal pattern" are **hints for a human**, not proof of fabrication.
+## Databases
 
-## Ideas adopted from CiteVerify
+| Service | Used for |
+|---|---|
+| Crossref | articles, conference papers, SSRN, bioRxiv; retraction notices |
+| OpenAlex | second opinion, retraction status, abstracts, free full text |
+| DataCite | arXiv, Zenodo, repositories; links from arXiv papers to their published version |
+| Europe PMC | PubMed, abstracts |
+| Semantic Scholar | last resort (often rate-limits browsers) |
+| Open Library, Google Books | books |
+| doi.org | does this DOI exist at all |
 
-[CiteVerify](https://github.com/cuihuash/citeverify) is a Python tool that audits the references in PDF/Word papers. Its logic was ported to the browser:
+arXiv's own API and DBLP cannot be called from a web page, so arXiv is reached through DataCite.
 
-- **PDF and DOCX upload** – pick (or drop) a paper; text is extracted in your browser with [PDF.js](https://mozilla.github.io/pdf.js/) / [Mammoth](https://github.com/mwilliamson/mammoth.js) (loaded from cdnjs only when needed, files never uploaded), the References section is found automatically and each reference is checked. Scanned PDFs need OCR first; old `.doc` must be saved as `.docx`.
-- **Whole-manuscript paste** – if you paste a full paper, only the *References* section is used; page numbers, running headers, line-break hyphens and DOIs split across lines are cleaned up.
-- **Several title hypotheses per reference** – quoted, after-year, before-"In:", after-author… every hypothesis is searched/scored and the best wins.
-- **Subtitle-tolerant matching** – a record whose title differs only by a subtitle is a "strong" match, not a conflict.
-- **Books and reports** – ISBN extraction plus Open Library and Google Books lookups, with first-edition-year leniency.
-- **DOI forensics** – DOI checked in Crossref, OpenAlex and Semantic Scholar, then the DOI registry (doi.org); a DOI nobody knows is flagged as *not registered*, and a DOI that resolves to a different work is flagged as a conflict.
-- **Retraction flag** from OpenAlex, and **"confirmed by"** evidence showing which databases returned the same record.
-- **Needs-attention-first ordering** and an **audit report (.csv)** with status, evidence and flags for every reference.
+**Speed.** Crossref allows anonymous users one search per second, so expect roughly 3-8 seconds per reference. Adding your e-mail in *Options* raises the limit to three per second.
 
-## Features
+## Limitations
 
-- Side-by-side reference ↔ BibTeX review with word-level highlighting, per-row accept / reject / edit / retry
-- Alternative candidates per reference ("Use this")
-- Filters (verified / check / not found / rejected) and "accept all verified"
-- LaTeX-safe output: `& % $ # _` escaped, acronyms protected (`{UAV}`), `--` page ranges, HTML/JATS tags and entities stripped,
-  organisation authors, name particles (`van`, `de`…), unique citation keys (`smith2020deep`, `smith2020deepb`)
-- Options: databases on/off, matching strictness, key style, parallelism, optional contact e-mail for the "polite" API pools
-- Open a `.txt` file or drag it onto the box; draft and settings are remembered locally
-- Light/dark theme (follows the OS), keyboard shortcut `Ctrl+Enter`, responsive, print-friendly
+- Books, theses, reports and web pages are poorly covered and often come back as *Not found*.
+- Conference papers without a DOI (NeurIPS, ICLR…) are confirmed through their arXiv record; the venue itself cannot be confirmed, and the tool says so. For the same reason it cannot tell that such a preprint was later published there.
+- Superscript citation numbers are lost when text is extracted from PDF or Word, so the in-text check cannot run on those papers. Author–year matching uses the first author's surname and the year.
+- Formatted references keep the title's original capitalisation and the full journal name; APA sentence case and Vancouver journal abbreviations are not applied.
+- Whether a source supports your claim is for you to judge. The tool only puts the abstract and your sentence side by side.
 
 ## Project layout
 
 ```
-index.html          converter page
-about.html, suggestions.html
-css/converter.css   converter styles (shared tokens live in style.css)
-js/parser.js        splitting + local parsing
-js/lookup.js        Crossref / OpenAlex / Semantic Scholar clients + resolver
-js/match.js         candidate scoring + red-flag heuristics
-js/bibtex.js        escaping, keys, BibTeX writer
-js/app.js           UI
-js/theme.js         shared light/dark handling
-tests/              open tests/index.html (served over http) for the unit tests
+index.html, about.html, suggestions.html, privacy.html
+css/converter.css, css/polish.css, style.css
+js/parser.js      splitting + local parsing          js/citations.js  in-text citation check
+js/preprint.js    preprint servers, same-paper test   js/analysis.js   duplicates, statistics
+js/lookup.js      database clients + resolver         js/export.js     APA/IEEE/Vancouver, RIS, CSL-JSON
+js/match.js       candidate scoring, hints            js/bibfile.js    .bib reader and writer
+js/diff.js        field-by-field differences          js/session.js    save / restore / session files
+js/bibtex.js      BibTeX writer                       js/report.js     printable report
+js/files.js       PDF / DOCX / text                   js/app.js        interface
+tests/            tests.js (offline), live.js (real databases)
 ```
+
+## Tests
+
+```
+deno run --allow-read tests/run.js                    offline tests
+deno run --allow-read --allow-net tests/run.js live   also checks real references against the real databases
+```
+or serve the folder and open `tests/index.html`.
 
 No build step: `python -m http.server` in the repo root and open <http://localhost:8000>.
 
@@ -77,13 +89,7 @@ No build step: `python -m http.server` in the repo root and open <http://localho
 
 A plain-language page is included: [privacy.html](privacy.html) (what is and isn't stored, which services see what, and a button to erase local data).
 
-Reference text is sent only to the three APIs above. Settings, your draft and usage counters stay in `localStorage`.
-The optional e-mail in *Options* is sent only to Crossref/OpenAlex as a `mailto` parameter.
-
-## Limitations
-
-- Books, theses, reports, web pages and non-DOI conference papers are poorly covered by these databases and often land in *Not found* or *Check this*.
-- Parsing unusual or heavily abbreviated styles can fail; use **Edit text** on the row and re-check.
-- Semantic Scholar may rate-limit or block browser requests; the tool then relies on Crossref and OpenAlex.
+Reference details are sent only to the databases listed above; the body of a paper is never sent anywhere. Settings, your draft, your last check and usage counters stay in `localStorage`.
+The optional e-mail is sent only to Crossref and OpenAlex, and the optional OpenAlex key only to OpenAlex.
 
 MIT licensed.

@@ -54,8 +54,8 @@
 
   // ── Entry -> text ─────────────────────────────────────────────────────────
   const FIELD_ORDER = {
-    article: ['author', 'title', 'journal', 'year', 'volume', 'number', 'pages', 'publisher', 'doi', 'url'],
-    inproceedings: ['author', 'title', 'booktitle', 'year', 'editor', 'pages', 'publisher', 'organization', 'doi', 'url'],
+    article: ['author', 'title', 'journal', 'year', 'volume', 'number', 'pages', 'publisher', 'eprint', 'archiveprefix', 'doi', 'url'],
+    inproceedings: ['author', 'title', 'booktitle', 'year', 'editor', 'volume', 'pages', 'publisher', 'organization', 'eprint', 'archiveprefix', 'doi', 'url'],
     incollection: ['author', 'title', 'booktitle', 'year', 'editor', 'pages', 'publisher', 'address', 'doi', 'url'],
     book: ['author', 'title', 'publisher', 'address', 'year', 'isbn', 'doi', 'url'],
     techreport: ['author', 'title', 'publisher', 'year', 'doi', 'url'],
