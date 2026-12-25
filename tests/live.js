@@ -1,8 +1,8 @@
 // Real references against the real databases. Results depend on those services, so this is run by hand:
-//   deno run --allow-read --allow-net tests/run.js live
-globalThis.liveTests = async function () {
+//   deno run --allow-read --allow-net tests/run.js live         (about two minutes; "live 0 7" runs the first seven)
+globalThis.liveTests = async function ([from = 0, to = 99] = []) {
   AC.config.concurrency = 4;
-  const cases = [
+  const all = [
     ['NeurIPS paper, no DOI (was "Check this")', '[1] Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, L., & Polosukhin, I. (2017). Attention is all you need. Advances in Neural Information Processing Systems, 30.', r => r.status === 'verified' && r.entry.arxiv === '1706.03762' && r.entry.booktitle],
     ['GAN paper, "nets" vs "networks"', "[2] Goodfellow, I. et al. (2014) 'Generative adversarial nets', Advances in Neural Information Processing Systems, 27.", r => ['verified', 'review'].includes(r.status) && /generative adversarial net/i.test(r.entry.title) && r.entry.arxiv === '1406.2661' && /neural information/i.test(r.entry.booktitle) && !r.published],
     ['old arXiv DOI, since published (BERT)', '[3] J. Devlin, M.-W. Chang, K. Lee, and K. Toutanova, "BERT: Pre-training of deep bidirectional transformers for language understanding," arXiv preprint arXiv:1810.04805, 2018.', r => r.status === 'verified' && r.entry.doi === '10.48550/arxiv.1810.04805' && r.published && r.published.entry.doi === '10.18653/v1/n19-1423'],
@@ -18,6 +18,7 @@ globalThis.liveTests = async function () {
     ['invented DOI', '[12] J. Smith, "A study of neural networks," J. Imaginary Res., vol. 3, pp. 1-9, 2020. doi:10.1234/fake.doi.99999', r => r.status === 'notfound' && r.flags.some(f => /not registered/.test(f.text))],
     ['correct paper is not flagged', '[13] K. He, X. Zhang, S. Ren, and J. Sun, "Deep residual learning for image recognition," in Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR), 2016, pp. 770-778.', r => r.status === 'verified' && !r.issues.some(x => x.kind === 'differs')]
   ];
+  const cases = all.slice(+from, +to);
   const t0 = performance.now();
   const res = await AC.lookup.resolveAll(cases.map(c => AC.parseReference(c[1])), null, {});
   let ok = 0;
