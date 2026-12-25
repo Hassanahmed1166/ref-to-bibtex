@@ -1,6 +1,6 @@
 /** Shared theme handling: stored choice, else the OS preference. Loaded in <head> to avoid a flash. */
 (function () {
-  var VERSION = '6.0.0';                       // the only place the version number is set; see CHANGELOG.md
+  var VERSION = '6.0.1';                       // the only place the version number is set; see CHANGELOG.md. Also update ?v= in the four .html files
   window.AC_VERSION = VERSION;
   var KEY = 'authenticite-theme', root = document.documentElement;
   function stored() { try { return localStorage.getItem(KEY); } catch (_) { return null; } }

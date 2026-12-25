@@ -224,3 +224,8 @@ pre.bib{font-family:var(--font-mono);font-size:.76rem;line-height:1.7;white-spac
   #printReport tr{break-inside:avoid}
   #printReport .p-rec{color:#222}
 }
+
+.file-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.file-status{margin-top:12px;padding:9px 14px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface2);font-size:.84rem;overflow-wrap:anywhere}
+.file-status.ok{border-color:var(--success)}
+.file-status.bad{border-color:var(--error);color:var(--error)}

@@ -6,11 +6,11 @@
 <title>AuthentiCite — Verify, Authenticate, Convert</title>
 <meta name="description" content="Paste references in any style, get verified BibTeX, and check every entry side by side against your original text."/>
 <link rel="icon" href="favicon.png"/>
-<link rel="stylesheet" href="style.css"/>
-<link rel="stylesheet" href="css/converter.css"/>
-<link rel="stylesheet" href="css/polish.css"/>
-<script src="js/theme.js"></script>
-<script src="js/fx.js" defer></script>
+<link rel="stylesheet" href="style.css?v=6.0.1"/>
+<link rel="stylesheet" href="css/converter.css?v=6.0.1"/>
+<link rel="stylesheet" href="css/polish.css?v=6.0.1"/>
+<script src="js/theme.js?v=6.0.1"></script>
+<script src="js/fx.js?v=6.0.1" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#refInput">Skip to input</a>
@@ -52,10 +52,13 @@
     <div class="toolbar">
       <button class="btn btn-primary" id="convertBtn" type="button"><span>Convert &amp; Verify</span></button>
       <button class="btn btn-ghost" id="sampleBtn" type="button">Try an example</button>
-      <label class="btn btn-ghost file-btn">Upload PDF / DOCX / BIB<input type="file" id="fileInput" accept=".pdf,.docx,.txt,.md,.bib,.json,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden></label>
+      <button class="btn btn-ghost" id="fileBtn" type="button">Upload PDF / DOCX / BIB</button>
+      <input type="file" id="fileInput" class="file-input" tabindex="-1" aria-label="Choose a PDF, Word, text, BibTeX or session file" accept=".pdf,.docx,.txt,.md,.bib,.json,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
       <button class="btn btn-ghost" id="clearBtn" type="button">Clear</button>
       <span class="kbd-hint"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> to run</span>
     </div>
+
+    <div class="file-status" id="fileStatus" role="status" hidden></div>
 
     <p class="privacy-note">🔒 Your references, files and email are not stored or uploaded to us — files are read in your browser. <a href="privacy.html">How your data is handled</a></p>
 
@@ -192,19 +195,19 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/parser.js"></script>
-<script src="js/preprint.js"></script>
-<script src="js/bibtex.js"></script>
-<script src="js/match.js"></script>
-<script src="js/diff.js"></script>
-<script src="js/lookup.js"></script>
-<script src="js/bibfile.js"></script>
-<script src="js/export.js"></script>
-<script src="js/citations.js"></script>
-<script src="js/analysis.js"></script>
-<script src="js/session.js"></script>
-<script src="js/report.js"></script>
-<script src="js/files.js"></script>
-<script src="js/app.js"></script>
+<script src="js/parser.js?v=6.0.1"></script>
+<script src="js/preprint.js?v=6.0.1"></script>
+<script src="js/bibtex.js?v=6.0.1"></script>
+<script src="js/match.js?v=6.0.1"></script>
+<script src="js/diff.js?v=6.0.1"></script>
+<script src="js/lookup.js?v=6.0.1"></script>
+<script src="js/bibfile.js?v=6.0.1"></script>
+<script src="js/export.js?v=6.0.1"></script>
+<script src="js/citations.js?v=6.0.1"></script>
+<script src="js/analysis.js?v=6.0.1"></script>
+<script src="js/session.js?v=6.0.1"></script>
+<script src="js/report.js?v=6.0.1"></script>
+<script src="js/files.js?v=6.0.1"></script>
+<script src="js/app.js?v=6.0.1"></script>
 </body>
 </html>

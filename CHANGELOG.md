@@ -3,6 +3,17 @@
 Versions follow *major.minor.patch*: major for a new generation of the tool, minor for new features, patch for fixes.
 The current number is set in one place, `js/theme.js`, and shown in the footer of every page.
 
+## 6.0.1 — 25 December 2026
+
+- Fixed: a DOI on its own line, common in text copied from PDFs, was read as a separate reference instead of the end of the one above.
+- Fixed: arXiv, SSRN and other links listed one per line were joined together.
+- Fixed: choosing a file while a check was running did nothing. The running check now stops and the new file is read.
+- Uploading a file now says what is happening at each step and starts the check by itself.
+- A file can be dropped anywhere on the page.
+- Fixed: a numbered reference was cut in two by a blank line, common at page breaks in PDFs.
+- PDF and Word reading has a second download address in case the first is blocked.
+- A new release no longer mixes with files the browser has cached.
+
 ## 6.0.0 — 25 December 2026
 
 AuthentiCite now checks the whole paper, not only its reference list.

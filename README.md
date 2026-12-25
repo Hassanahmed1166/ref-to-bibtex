@@ -5,7 +5,7 @@ with the matching record, and tells you what is wrong, missing, duplicated, retr
 Runs entirely in the browser (static files, no backend). The only network traffic is lookups to public
 scholarly databases (listed below).
 
-**Live:** https://hassanahmed1166.github.io/ref-to-bibtex/ · **Version 6.0.0** (25 December 2026) · [What changed](CHANGELOG.md)
+**Live:** https://hassanahmed1166.github.io/ref-to-bibtex/ · **Version 6.0.1** (25 December 2026) · [What changed](CHANGELOG.md)
 
 ## New in version 6
 

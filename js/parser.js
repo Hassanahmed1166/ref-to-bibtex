@@ -98,8 +98,10 @@
         if (mk.n === lastNum + 1 || (lastNum === 0 && mk.n <= 1)) return (lastNum = mk.n, true);
         return false;
       }
-      if (/^https?:\/\/doi\.org\/|^10\.\d{4,9}\//i.test(t)) return true;
       if (numbered) return false;
+      // A line that is only a DOI or link: usually the wrapped end of the reference above, unless that one already has its own.
+      const ID = /https?:\/\/|\bdoi:|\barxiv:|\b10\.\d{4,9}\//i;
+      if (/^(?:https?:\/\/|doi:|arxiv:|10\.\d{4,9}\/)/i.test(t)) return !buf || ID.test(buf);
       if (/^[A-Z][\p{L}'-]{1,25},\s+[A-Z]/u.test(t) && /\(\d{4}[a-z]?\)/.test(t)) return true;
       if (/^[A-Z]\.\s+(?:[A-Z]\.\s+)*[A-Z][a-z]/.test(t)) return true;
       // Un-numbered, one-per-line: the previous chunk already looks complete.
@@ -112,7 +114,8 @@
     const flush = () => { if (buf.trim()) refs.push(buf.trim()); buf = ''; };
     for (const line of lines) {
       const t = line.trim();
-      if (!t) { flush(); continue; }
+      // In a numbered list only the next number starts a reference: PDFs leave blank lines at page and font changes.
+      if (!t) { if (!numbered) flush(); continue; }
       if (startsRef(t, buf)) { flush(); buf = t; }
       else buf = buf ? buf + ' ' + t : t;
     }
@@ -120,7 +123,7 @@
     return refs.map(r => r.replace(/\s+/g, ' ')).filter(r => r.length > 10);
   }
 
-  const stripMarker = s => s.replace(/^\s*(?:\[\d+\]|\d{1,3}[.)])\s*/, '').trim();
+  const stripMarker = s => s.replace(/^\s*(?:\[\d+\]|\d{1,3}[.)](?!\d))\s*/, '').trim();
 
   // ── Format detection ──────────────────────────────────────────────────────
   function detectFormat(ref) {

@@ -85,6 +85,14 @@
   const c = AC.lookup.crossrefToCand({ type: 'journal-article', title: ['Deep <i>learning</i>'], author: [{ family: 'LeCun', given: 'Yann' }, { name: 'Some Consortium' }], issued: { 'date-parts': [[2015, 5]] }, 'container-title': ['Nature'], volume: '521', issue: '7553', page: '436--444', DOI: '10.1038/NATURE14539' });
   eq('crossref cand', [c.type, c.title, c.authors, c.year, c.pages, c.doi], ['article', 'Deep learning', ['LeCun, Yann', '{Some Consortium}'], '2015', '436-444', '10.1038/nature14539']);
 
+  // a DOI or link on its own line
+  const wrapped = 'Smith, J. (2020). Title of a paper here. Journal, 1(2), 3-4.\nhttps://doi.org/10.1000/a1\nDoe, K. (2019). Other paper title here. Journal, 5, 1-2.\nhttps://doi.org/10.1000/b2';
+  eq('wrapped DOI line stays with its reference', S(wrapped).map(x => P(x).doi), ['10.1000/a1', '10.1000/b2']);
+  eq('wrapped DOI line in a numbered list', S('[1] A. One, "Title one here," J, 2000.\nhttps://doi.org/10.1000/a1\n[2] B. Two, "Title two here," J, 2001.').length, 2);
+  eq('list of bare links', S('https://arxiv.org/abs/1512.03385\nhttps://papers.ssrn.com/sol3/papers.cfm?abstract_id=1619930\n10.1038/nature14539\narXiv:1706.03762').map(x => P(x).doi), ['10.48550/arxiv.1512.03385', '10.2139/ssrn.1619930', '10.1038/nature14539', '10.48550/arxiv.1706.03762']);
+
+  eq('blank line inside a numbered reference', S('[1] A. One, "Title one here," in\n\nAdvances in Things, 2000.\n\n[2] B. Two, "Title two here," J, 2001.').length, 2);
+
   // ── ideas ported from CiteVerify ──
   // reference section inside a whole manuscript + layout clean-up
   const paper = ['Title of paper', 'Abstract', 'We study things.', '1. Introduction', 'Text text text.', 'More text here.', 'And more text.', 'Even more.', 'Still more.', 'Methods follow.', 'Results follow.', 'Discussion.', 'References', '[1] A. Smith, "Hyphen-', 'ated words in titles," J. Stuff, vol. 1, pp. 1-2, 2020.', '12', '[2] B. Jones, "Another paper here," J. Other, 2019, doi:10.1000/abc-', 'def123', 'Acknowledgements', 'Thanks to everyone.'].join('\n');

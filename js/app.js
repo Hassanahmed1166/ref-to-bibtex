@@ -10,7 +10,7 @@
     file: $('fileInput'), clear: $('clearBtn'), format: $('formatSelect'), strict: $('strictness'), keyStyle: $('keyStyle'),
     conc: $('concurrency'), concOut: $('concurrencyOut'), mailto: $('mailto'), caps: $('protectCaps'),
     pCr: $('pCrossref'), pOa: $('pOpenalex'), pSs: $('pSemantic'), pBk: $('pBooks'), pEp: $('pEuropepmc'), pDc: $('pDatacite'), oaKey: $('openalexKey'), sort: $('sortBy'), print: $('printBtn'), exportAs: $('exportAs'),
-    insights: $('insights'), resume: $('resumeBar'), bibErr: $('bibErrors'),
+    insights: $('insights'), resume: $('resumeBar'), bibErr: $('bibErrors'), fileBtn: $('fileBtn'), fileStatus: $('fileStatus'),
     err: $('errorSection'), errMsg: $('errorMsg'), results: $('resultsSection'), runbar: $('runbar'),
     bar: $('progressBarFill'), barWrap: $('progressBar'), progressLabel: $('progressLabel'), cancel: $('cancelBtn'),
     summary: $('summary'), scope: $('scope'), acceptV: $('acceptVerifiedBtn'), copy: $('copyBtn'), download: $('downloadBtn'),
@@ -399,7 +399,7 @@
     try {
       await AC.lookup.resolveAll(indices.map(i => state.items[i].parsed), state.ctl.signal, {
         onUpdate: (k, s, msg) => { const it = state.items[indices[k]]; it.running = true; it.message = msg; patchWait(it); },
-        onDone: (k, res) => { const it = state.items[indices[k]]; it.running = false; it.result = res; it.pick = 0; it.justDone = true; renderRow(it.i); saveSoon(); },
+        onDone: (k, res) => { const it = state.items[indices[k]]; it.running = false; it.result = res; it.pick = 0; it.justDone = true; renderRow(it.i); if (document.activeElement?.id !== 'ownNames') { rebuildAnalysis(); renderInsights(); } saveSoon(); },
         onProgress: setProgress
       });
     } finally {
@@ -616,30 +616,39 @@
   el.sample.addEventListener('click', () => { el.input.value = SAMPLE; updateCount(); });
   el.clear.addEventListener('click', () => {
     if (state.running) return;
-    el.input.value = ''; state.items = []; state.cite = null; state.dups = []; AC.session.clear(); clearTimeout(saveTimer); showBibErrors([]); renderInsights(); renderResume(); el.results.classList.add('hidden'); el.err.classList.add('hidden'); updateCount(); el.input.focus();
+    el.input.value = ''; state.items = []; state.cite = null; state.dups = []; AC.session.clear(); clearTimeout(saveTimer); showBibErrors([]); fileStatus('', ''); renderInsights(); renderResume(); el.results.classList.add('hidden'); el.err.classList.add('hidden'); updateCount(); el.input.focus();
   });
+  const fileStatus = (tone, html) => { el.fileStatus.hidden = !html; el.fileStatus.className = 'file-status ' + tone; el.fileStatus.innerHTML = html; };
+  let reading = 0;
+  /** Reads a chosen or dropped file and starts the check, saying at every step what is happening. */
   async function readFile(f) {
-    if (!f || state.running) return;
-    const label = el.convert.querySelector('span');
-    const old = label.textContent;
-    el.convert.disabled = true;
+    if (!f) return;
+    const me = ++reading, name = `<b>${esc(f.name)}</b>`;         // a second file chosen meanwhile takes over
+    el.err.classList.add('hidden');
+    fileStatus('busy', `<span class="spin">◌</span> Reading ${name}…`);
+    if (state.running) { state.ctl.abort(); while (state.running) await new Promise(r => setTimeout(r, 50)); }
     try {
       if (/\.json$/i.test(f.name)) {
         let data; try { data = JSON.parse(await f.text()); } catch (_) { throw new Error('That JSON file could not be read.'); }
-        openSession(AC.session.restore(data)); saveSoon(); toast(`Opened ${f.name}`); return;
+        openSession(AC.session.restore(data)); saveSoon(); fileStatus('ok', `✓ Opened ${name}`); return;
       }
-      const res = await AC.files.extractText(f, (i, n) => { label.textContent = `Reading page ${i}/${n}…`; });
+      const res = await AC.files.extractText(f, (i, n) => { if (me === reading) fileStatus('busy', `<span class="spin">◌</span> Reading ${name}: page ${i} of ${n}…`); });
+      if (me !== reading) return;
       el.input.value = res.text; updateCount();
       const n = AC.bibfile.looksLikeBib(res.text) ? AC.bibfile.parseBib(res.text).entries.length : AC.splitReferences(res.text).length;
-      toast(res.kind === 'text' ? `Loaded ${f.name}` : `Read ${f.name}${res.pages ? ' (' + res.pages + ' pages)' : ''} — ${n} reference${n === 1 ? '' : 's'} found`);
-      if (res.kind !== 'text' && !n) showError('Read the file, but could not find a reference list in it. Check the text box and edit it if needed.');
-    } catch (e) { showError(e.message || 'Could not read that file.'); }
-    finally { label.textContent = old; el.convert.disabled = state.running; }
+      const what = `${name}${res.pages ? `, ${res.pages} page${res.pages === 1 ? '' : 's'}` : ''}`;
+      if (!n) { fileStatus('bad', `Read ${what}, but found no reference list in it. The text is in the box above: delete everything except the references, then press Convert &amp; Verify.`); return; }
+      fileStatus('ok', `✓ Read ${what}: ${n} reference${n === 1 ? '' : 's'} found. Checking them now.`);
+      run();
+    } catch (e) { if (me === reading) fileStatus('bad', `Could not read ${name}. ${esc(e.message || 'Unknown error.')}`); }
   }
-  el.file.addEventListener('change', () => { readFile(el.file.files[0]); el.file.value = ''; });
-  ['dragover', 'dragenter'].forEach(n => el.input.addEventListener(n, e => { e.preventDefault(); el.input.classList.add('drag'); }));
-  ['dragleave', 'drop'].forEach(n => el.input.addEventListener(n, () => el.input.classList.remove('drag')));
-  el.input.addEventListener('drop', e => { e.preventDefault(); readFile(e.dataTransfer.files[0]); });
+  el.fileBtn.addEventListener('click', () => el.file.click());
+  el.file.addEventListener('change', () => { const f = el.file.files[0]; el.file.value = ''; readFile(f); });
+  // Drop a file anywhere on the page. Without this, missing the box makes the browser open the PDF and leave the site.
+  const hasFile = e => [...(e.dataTransfer?.types || [])].includes('Files');
+  ['dragover', 'dragenter'].forEach(n => window.addEventListener(n, e => { if (hasFile(e)) { e.preventDefault(); el.input.classList.add('drag'); } }));
+  window.addEventListener('dragleave', e => { if (!e.relatedTarget) el.input.classList.remove('drag'); });
+  window.addEventListener('drop', e => { el.input.classList.remove('drag'); if (hasFile(e)) { e.preventDefault(); readFile(e.dataTransfer.files[0]); } });
   window.addEventListener('beforeunload', e => { if (state.running) { e.preventDefault(); e.returnValue = ''; } });
 
   // ── Init ──────────────────────────────────────────────────────────────────

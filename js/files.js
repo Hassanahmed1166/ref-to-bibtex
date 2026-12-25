@@ -7,9 +7,9 @@
   const AC = root.AC = root.AC || {};
 
   const CDN = {
-    pdf: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
-    pdfWorker: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
-    mammoth: 'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js'
+    // second address: used when the first is blocked or down
+    pdf: ['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js'],
+    mammoth: ['https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js', 'https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js']
   };
   const MAX_BYTES = 30 * 1024 * 1024;
   const MAX_PAGES = 400;
@@ -23,6 +23,11 @@
       s.onerror = () => { delete loaded[url]; reject(new Error('Could not load a helper library from the CDN. Check your connection, or paste the text instead.')); };
       document.head.appendChild(s);
     }));
+  }
+
+  /** Loads from the first address that works and returns it. */
+  async function loadFirst(urls) {
+    for (let i = 0; ; i++) try { await loadScript(urls[i]); return urls[i]; } catch (e) { if (i === urls.length - 1) throw e; }
   }
 
   /** Rebuild lines (and paragraph breaks) from PDF.js text items using their positions. */
@@ -45,11 +50,17 @@
   }
 
   async function readPdf(file, onProgress) {
-    await loadScript(CDN.pdf);
+    const from = await loadFirst(CDN.pdf);
     const pdfjs = root.pdfjsLib;
     if (!pdfjs) throw new Error('PDF reader failed to start.');
-    pdfjs.GlobalWorkerOptions.workerSrc = CDN.pdfWorker;
-    const doc = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+    pdfjs.GlobalWorkerOptions.workerSrc = from.replace('pdf.min.js', 'pdf.worker.min.js');
+    let doc;
+    try { doc = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise; }
+    catch (e) {
+      if (e && e.name === 'PasswordException') throw new Error('This PDF is password-protected. Save a copy without the password and try again.');
+      if (e && e.name === 'InvalidPDFException') throw new Error('This file is damaged or is not really a PDF.');
+      throw e;
+    }
     const n = Math.min(doc.numPages, MAX_PAGES);
     const pages = [];
     for (let i = 1; i <= n; i++) {
@@ -64,7 +75,7 @@
   }
 
   async function readDocx(file) {
-    await loadScript(CDN.mammoth);
+    await loadFirst(CDN.mammoth);
     const res = await root.mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
     if (!res.value.trim()) throw new Error('No text found in this Word file.');
     return { text: res.value };
