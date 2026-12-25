@@ -161,3 +161,6 @@ mark.link,.w.link{background:rgba(56,189,248,.35)!important;box-shadow:0 0 0 2px
 
 .w{transition:background .2s,box-shadow .2s;border-radius:3px}
 .w.link{background:rgba(56,189,248,.35);box-shadow:0 0 0 2px rgba(56,189,248,.65)}
+
+.footer-version{font-family:var(--font-mono);font-size:.72rem;color:var(--text-muted);text-decoration:none;margin-left:6px}
+.footer-version:hover{color:var(--action);text-decoration:underline}

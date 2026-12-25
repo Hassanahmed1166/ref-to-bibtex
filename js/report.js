@@ -32,7 +32,7 @@
     }).join('');
 
     return `<h1>Reference check</h1>
-      <p class="p-meta">${items.length} references · ${esc(now.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }))} · made with AuthentiCite</p>
+      <p class="p-meta">${items.length} references · ${esc(now.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }))} · made with AuthentiCite${root.AC_VERSION ? ' ' + esc(root.AC_VERSION) : ''}</p>
       <p class="p-sum">${Object.entries(count).map(([k, v]) => `<span><b>${v}</b> ${k}</span>`).join('')}</p>
       <p>“Verified” means a database record agrees with the reference on title, authors and year. “Not found” does not mean a source is fake: books, reports, theses and web pages are often missing from these databases. Whether a source supports the claim it is cited for was not checked.</p>
       <h2>Findings</h2>${findings || '<p>No problems found across the list.</p>'}${cite && cite.note ? `<p>${esc(cite.note)}</p>` : ''}${cite && !cite.hasBody ? '<p>Citations in the text were not checked, because only the reference list was provided.</p>' : ''}

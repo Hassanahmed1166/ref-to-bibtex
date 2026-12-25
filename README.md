@@ -1,10 +1,30 @@
-# AuthentiCite — References → verified BibTeX
+# AuthentiCite — check your references, get clean BibTeX
 
-Paste references in any common style, get BibTeX, and **check every entry side by side** against the text you pasted.
+Upload a paper or paste its references. AuthentiCite checks each one against scholarly databases, shows it **side by side**
+with the matching record, and tells you what is wrong, missing, duplicated, retracted or since published.
 Runs entirely in the browser (static files, no backend). The only network traffic is lookups to public
 scholarly databases (listed below).
 
-**Live demo:** https://hassanahmed1166.github.io/ref-to-bibtex/
+**Live:** https://hassanahmed1166.github.io/ref-to-bibtex/ · **Version 6.0.0** (25 December 2026) · [What changed](CHANGELOG.md)
+
+## New in version 6
+
+- Checks citations in the text against the reference list
+- Reads and corrects `.bib` libraries without changing your citation keys
+- Shows which fields differ from the record, and lets you choose
+- Finds the published version of arXiv, SSRN and bioRxiv preprints
+- Covers arXiv and PubMed; exports RIS, CSL-JSON, APA, IEEE and Vancouver
+- Keeps your check after a refresh
+
+Full history: [CHANGELOG.md](CHANGELOG.md).
+
+## How to use it
+
+1. Upload a PDF, Word or `.bib` file, or paste references. Upload the whole paper if you want the in-text citation check.
+2. Press **Convert & Verify**. Adding your e-mail under *Options* makes this about three times faster.
+3. Read the four cards at the top: citations in the text, duplicates, preprints, statistics.
+4. Go through the rows marked *Check this*, *Not found* or *fields differ*. Accept, reject, edit, or pick another match.
+5. Choose a format and download, or print the report.
 
 ## What it does
 
@@ -92,4 +112,14 @@ A plain-language page is included: [privacy.html](privacy.html) (what is and isn
 Reference details are sent only to the databases listed above; the body of a paper is never sent anywhere. Settings, your draft, your last check and usage counters stay in `localStorage`.
 The optional e-mail is sent only to Crossref and OpenAlex, and the optional OpenAlex key only to OpenAlex.
 
-MIT licensed.
+## Credits
+
+Made by **Hassan Ahmed** — [website](https://neurasec.github.io/NeuraSec/people/hassan-ahmed.html) · [GitHub](https://github.com/Hassanahmed1166) · [LinkedIn](https://www.linkedin.com/in/hassanahmed1166/).
+
+Several ideas (cautious wording, book lookups, DOI checks, manuscript clean-up) come from [CiteVerify](https://github.com/cuihuash/citeverify).
+Data: Crossref (with Retraction Watch), OpenAlex, DataCite, Europe PMC, Semantic Scholar, Open Library, Google Books.
+PDF and Word reading: [PDF.js](https://mozilla.github.io/pdf.js/) and [Mammoth](https://github.com/mwilliamson/mammoth.js).
+
+## License
+
+MIT, see [LICENSE](LICENSE). Found a problem? [Open an issue](https://github.com/Hassanahmed1166/ref-to-bibtex/issues).
